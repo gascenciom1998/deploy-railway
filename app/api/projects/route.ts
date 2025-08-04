@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
-
-interface RailwayProject {
-  id: string
-  name: string
-}
+import {
+  RailwayGraphQLResponseSchema,
+  ProjectsResponseSchema,
+  type RailwayProject,
+} from '@/lib/schemas'
 
 export async function GET() {
   try {
@@ -38,6 +38,14 @@ export async function GET() {
                       node {
                         id
                         name
+                        services {
+                          edges {
+                            node {
+                              id
+                              name
+                            }
+                          }
+                        }
                       }
                     }
                   }
@@ -59,24 +67,22 @@ export async function GET() {
       throw new Error(`GraphQL errors: ${JSON.stringify(data.errors)}`)
     }
 
+    // Validate the GraphQL response with Zod
+    const validatedData = RailwayGraphQLResponseSchema.parse(data)
+
     // Extract projects from the nested structure
     const projects: RailwayProject[] = []
 
-    if (data.data.me?.workspaces) {
-      data.data.me.workspaces.forEach((workspace: any) => {
-        if (workspace.team?.projects?.edges) {
-          workspace.team.projects.edges.forEach((edge: any) => {
-            const project = edge.node
-            projects.push({
-              id: project.id,
-              name: project.name,
-            })
-          })
-        }
+    validatedData.data.me.workspaces.forEach(workspace => {
+      workspace.team.projects.edges.forEach(edge => {
+        projects.push(edge.node)
       })
-    }
+    })
 
-    return NextResponse.json({ projects })
+    // Validate the final response
+    const responseData = ProjectsResponseSchema.parse({ projects })
+
+    return NextResponse.json(responseData)
   } catch (error) {
     console.error('Error fetching Railway projects:', error)
     return NextResponse.json(

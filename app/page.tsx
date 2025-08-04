@@ -1,11 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-
-interface RailwayProject {
-  id: string
-  name: string
-}
+import { type RailwayProject, ProjectsResponseSchema } from '@/lib/schemas'
 
 export default function Home() {
   const [projects, setProjects] = useState<RailwayProject[]>([])
@@ -28,9 +24,15 @@ export default function Home() {
         throw new Error(data.error || 'Failed to fetch projects')
       }
 
-      setProjects(data.projects)
+      // Validate the response with Zod
+      const validatedData = ProjectsResponseSchema.parse(data)
+      setProjects(validatedData.projects)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError('An error occurred')
+      }
     } finally {
       setLoading(false)
     }
@@ -70,7 +72,7 @@ export default function Home() {
                   key={project.id}
                   className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors"
                 >
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-start mb-3">
                     <div>
                       <h3 className="font-medium text-lg">{project.name}</h3>
                       <p className="text-sm text-gray-500">ID: {project.id}</p>
@@ -79,6 +81,34 @@ export default function Home() {
                       {project.id.slice(0, 8)}...
                     </div>
                   </div>
+
+                  {project.services.edges.length > 0 && (
+                    <div className="mt-3">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">
+                        Services ({project.services.edges.length})
+                      </h4>
+                      <div className="space-y-2">
+                        {project.services.edges.map(serviceEdge => {
+                          const service = serviceEdge.node
+                          return (
+                            <div
+                              key={service.id}
+                              className="bg-gray-50 rounded p-2 text-sm"
+                            >
+                              <div className="flex justify-between items-center">
+                                <span className="font-medium">
+                                  {service.name}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {service.id.slice(0, 8)}...
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
