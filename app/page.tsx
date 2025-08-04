@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { type RailwayProject, ProjectsResponseSchema } from '@/lib/schemas'
 import { RailwayDataTable } from './data-table'
 import { CreateProjectForm } from './create-project-form'
+import { CreateServiceForm } from './create-service-form'
 
 export default function Home() {
   const [projects, setProjects] = useState<RailwayProject[]>([])
@@ -109,10 +110,14 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Create Project Form - Below Table, Left Side */}
+            {/* Forms - Below Table, Side by Side */}
             <div className="flex justify-center">
-              <div className="flex justify-start w-full max-w-6xl">
+              <div className="flex justify-between w-full max-w-6xl gap-8">
                 <CreateProjectForm onProjectCreated={fetchProjects} />
+                <CreateServiceForm
+                  projects={projects}
+                  onServiceCreated={fetchProjects}
+                />
               </div>
             </div>
           </div>
