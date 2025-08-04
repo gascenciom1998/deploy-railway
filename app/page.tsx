@@ -93,47 +93,39 @@ export default function Home() {
           </div>
         )}
 
-        {!loading && !error && servicesData.length === 0 && (
-          <div className="text-center py-16">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-              <svg
-                className="w-8 h-8 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            </div>
-            <div className="text-gray-500 text-lg">No services found</div>
-          </div>
-        )}
-
         {!loading && !error && servicesData.length > 0 && (
-          <div className="flex justify-center">
-            <div className="w-full max-w-6xl">
-              <div className="mb-6 text-center">
-                <div className="inline-flex items-center px-4 py-2 bg-white rounded-full shadow-sm border border-gray-200">
-                  <span className="text-sm font-medium text-gray-700">
-                    {servicesData.length} services across {projects.length}{' '}
-                    projects
-                  </span>
+          <div className="space-y-8">
+            <div className="flex justify-center">
+              <div className="w-full max-w-6xl">
+                <div className="mb-6 text-center">
+                  <div className="inline-flex items-center px-4 py-2 bg-white rounded-full shadow-sm border border-gray-200">
+                    <span className="text-sm font-medium text-gray-700">
+                      {servicesData.length} services across {projects.length}{' '}
+                      projects
+                    </span>
+                  </div>
                 </div>
+                <RailwayDataTable data={servicesData} />
               </div>
-              <RailwayDataTable data={servicesData} />
+            </div>
+
+            {/* Create Project Form - Below Table, Left Side */}
+            <div className="flex justify-center">
+              <div className="flex justify-start w-full max-w-6xl">
+                <CreateProjectForm onProjectCreated={fetchProjects} />
+              </div>
             </div>
           </div>
         )}
 
-        {/* Create Project Form - Bottom Left */}
-        <div className="fixed bottom-6 left-6 z-10">
-          <CreateProjectForm />
-        </div>
+        {/* Create Project Form - When no data */}
+        {!loading && !error && servicesData.length === 0 && (
+          <div className="flex justify-center">
+            <div className="flex justify-start w-full max-w-6xl">
+              <CreateProjectForm onProjectCreated={fetchProjects} />
+            </div>
+          </div>
+        )}
       </div>
     </main>
   )
