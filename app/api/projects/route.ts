@@ -1,0 +1,87 @@
+import { NextResponse } from 'next/server'
+
+interface RailwayProject {
+  id: string
+  name: string
+}
+
+export async function GET() {
+  try {
+    // Get the Railway API token from environment variables
+    const railwayToken = process.env.RAILWAY_TOKEN
+
+    if (!railwayToken) {
+      return NextResponse.json(
+        { error: 'Railway API token not configured' },
+        { status: 500 }
+      )
+    }
+
+    // Fetch projects from Railway API
+    const response = await fetch('https://backboard.railway.app/graphql/v2', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${railwayToken}`,
+      },
+      body: JSON.stringify({
+        query: `
+          query MyProjects {
+            me {
+              id
+              workspaces {
+                id
+                team {
+                  id
+                  projects {
+                    edges {
+                      node {
+                        id
+                        name
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        `,
+      }),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Railway API responded with status: ${response.status}`)
+    }
+
+    const data = await response.json()
+
+    if (data.errors) {
+      throw new Error(`GraphQL errors: ${JSON.stringify(data.errors)}`)
+    }
+
+    // Extract projects from the nested structure
+    const projects: RailwayProject[] = []
+
+    if (data.data.me?.workspaces) {
+      data.data.me.workspaces.forEach((workspace: any) => {
+        if (workspace.team?.projects?.edges) {
+          workspace.team.projects.edges.forEach((edge: any) => {
+            const project = edge.node
+            projects.push({
+              id: project.id,
+              name: project.name,
+            })
+          })
+        }
+      })
+    }
+
+    return NextResponse.json({ projects })
+  } catch (error) {
+    console.error('Error fetching Railway projects:', error)
+    return NextResponse.json(
+      { error: 'Failed to fetch projects' },
+      { status: 500 }
+    )
+  }
+}

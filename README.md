@@ -2,6 +2,19 @@
 
 This is a Next.js template which can be deployed to [Railway](https://railway.app) with zero configuration.
 
+## Railway API Integration
+
+This project includes an API endpoint to fetch your Railway projects. To use this feature:
+
+1. Get your Railway API token from your [Railway account settings](https://railway.app/account/tokens)
+2. Create a `.env.local` file in the root directory
+3. Add your Railway API token:
+   ```
+   RAILWAY_TOKEN=your_railway_api_token_here
+   ```
+
+The API endpoint `/api/projects` will return a list of your Railway projects with their names and IDs.
+
 ## Deploying to Railway
 
 Railway automatically configures your Next.js application to run as a Node.js server (through `next start`). You can deploy to Railway using their CLI or GitHub integration.
