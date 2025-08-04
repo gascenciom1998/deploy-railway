@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { type RailwayProject, ProjectsResponseSchema } from '@/lib/schemas'
+import { RailwayDataTable } from './data-table'
+import { CreateProjectForm } from './create-project-form'
 
 export default function Home() {
   const [projects, setProjects] = useState<RailwayProject[]>([])
@@ -38,91 +40,100 @@ export default function Home() {
     }
   }
 
+  // Transform projects data into flattened services for the data table
+  const servicesData = projects.flatMap(project =>
+    project.services.edges.map(serviceEdge => ({
+      id: serviceEdge.node.id,
+      name: serviceEdge.node.name,
+      projectId: project.id,
+      projectName: project.name,
+    }))
+  )
+
   return (
-    <main className="min-h-screen p-8">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8">Railway Projects</h1>
+    <main className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            Railway Projects & Services
+          </h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            View and manage all your Railway projects and their associated
+            services in one place
+          </p>
+        </div>
 
         {loading && (
-          <div className="text-center py-8">
-            <div className="text-lg">Loading projects...</div>
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {!loading && !error && projects.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            No projects found
-          </div>
-        )}
-
-        {!loading && !error && projects.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold mb-4">
-              Your Projects ({projects.length})
-            </h2>
-            <div className="grid gap-4">
-              {projects.map(project => (
-                <div
-                  key={project.id}
-                  className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors"
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <h3 className="font-medium text-lg">{project.name}</h3>
-                      <p className="text-sm text-gray-500">ID: {project.id}</p>
-                    </div>
-                    <div className="text-xs bg-gray-100 px-2 py-1 rounded text-gray-600">
-                      {project.id.slice(0, 8)}...
-                    </div>
-                  </div>
-
-                  {project.services.edges.length > 0 && (
-                    <div className="mt-3">
-                      <h4 className="text-sm font-medium text-gray-700 mb-2">
-                        Services ({project.services.edges.length})
-                      </h4>
-                      <div className="space-y-2">
-                        {project.services.edges.map(serviceEdge => {
-                          const service = serviceEdge.node
-                          return (
-                            <div
-                              key={service.id}
-                              className="bg-gray-50 rounded p-2 text-sm"
-                            >
-                              <div className="flex justify-between items-center">
-                                <span className="font-medium">
-                                  {service.name}
-                                </span>
-                                <span className="text-xs text-gray-500">
-                                  {service.id.slice(0, 8)}...
-                                </span>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+          <div className="text-center py-16">
+            <div className="inline-flex items-center space-x-2 text-lg text-gray-600">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+              <span>Loading projects and services...</span>
             </div>
           </div>
         )}
 
-        {!loading && (
-          <button
-            onClick={fetchProjects}
-            className="mt-6 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors"
-          >
-            Refresh Projects
-          </button>
+        {error && (
+          <div className="max-w-2xl mx-auto mb-8">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl shadow-sm">
+              <div className="flex items-center">
+                <svg
+                  className="w-5 h-5 mr-2"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <strong>Error:</strong> {error}
+              </div>
+            </div>
+          </div>
         )}
+
+        {!loading && !error && servicesData.length === 0 && (
+          <div className="text-center py-16">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+              <svg
+                className="w-8 h-8 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+            </div>
+            <div className="text-gray-500 text-lg">No services found</div>
+          </div>
+        )}
+
+        {!loading && !error && servicesData.length > 0 && (
+          <div className="flex justify-center">
+            <div className="w-full max-w-6xl">
+              <div className="mb-6 text-center">
+                <div className="inline-flex items-center px-4 py-2 bg-white rounded-full shadow-sm border border-gray-200">
+                  <span className="text-sm font-medium text-gray-700">
+                    {servicesData.length} services across {projects.length}{' '}
+                    projects
+                  </span>
+                </div>
+              </div>
+              <RailwayDataTable data={servicesData} />
+            </div>
+          </div>
+        )}
+
+        {/* Create Project Form - Bottom Left */}
+        <div className="fixed bottom-6 left-6 z-10">
+          <CreateProjectForm />
+        </div>
       </div>
     </main>
   )
