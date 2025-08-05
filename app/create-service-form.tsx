@@ -52,11 +52,23 @@ export function CreateServiceForm({
   const handleSubmit = async (values: CreateServiceFormData) => {
     setLoading(true)
     try {
-      // TODO: Implement actual API call to create service
-      console.log('Creating service:', values)
+      const response = await fetch('/api/services/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          projectId: values.projectId,
+          name: values.name,
+          image: values.image,
+        }),
+      })
 
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create service')
+      }
 
       notifications.show({
         title: 'Success!',
@@ -74,7 +86,10 @@ export function CreateServiceForm({
       console.error('Error creating service:', error)
       notifications.show({
         title: 'Error',
-        message: 'Failed to create service. Please try again.',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Failed to create service. Please try again.',
         color: 'red',
       })
     } finally {
@@ -190,6 +205,8 @@ export function CreateServiceForm({
               }}
               {...form.getInputProps('image')}
             />
+
+            <div className="h-2"></div>
 
             <Button
               type="submit"
