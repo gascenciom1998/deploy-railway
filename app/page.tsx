@@ -43,12 +43,19 @@ export default function Home() {
 
   // Transform projects data into flattened services for the data table
   const servicesData = projects.flatMap(project =>
-    project.services.edges.map(serviceEdge => ({
-      id: serviceEdge.node.id,
-      name: serviceEdge.node.name,
-      projectId: project.id,
-      projectName: project.name,
-    }))
+    project.services.edges.map(serviceEdge => {
+      const service = serviceEdge.node
+      // Get the latest deployment status
+      const latestDeployment = service.deployments.edges[0]?.node
+
+      return {
+        id: service.id,
+        name: service.name,
+        projectId: project.id,
+        projectName: project.name,
+        deploymentStatus: latestDeployment?.status,
+      }
+    })
   )
 
   return (

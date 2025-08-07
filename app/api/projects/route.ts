@@ -43,6 +43,15 @@ export async function GET() {
                             node {
                               id
                               name
+                              deployments {
+                                edges {
+                                  node {
+                                    id
+                                    status
+                                    createdAt
+                                  }
+                                }
+                              }
                             }
                           }
                         }

@@ -66,7 +66,18 @@ export async function POST(request: Request) {
 
     if (data.errors) {
       console.error('GraphQL errors:', data.errors)
-      throw new Error(`GraphQL errors: ${JSON.stringify(data.errors)}`)
+
+      // Extract user-friendly error messages
+      const errorMessages = data.errors
+        .map((error: any) => {
+          if (error.message === 'Service name must be unique in the project') {
+            return 'A service with this name already exists in the selected project. Please choose a different name.'
+          }
+          return error.message || 'An error occurred while creating the service'
+        })
+        .join(', ')
+
+      throw new Error(errorMessages)
     }
 
     // Return the created service data

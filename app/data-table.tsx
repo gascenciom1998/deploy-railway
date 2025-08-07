@@ -9,13 +9,14 @@ interface ServiceWithProject {
   name: string
   projectId: string
   projectName: string
+  deploymentStatus?: string
 }
 
 interface DataTableProps {
   data: ServiceWithProject[]
 }
 
-type SortField = 'projectName' | 'name' | null
+type SortField = 'projectName' | 'name' | 'deploymentStatus' | null
 type SortDirection = 'asc' | 'desc'
 
 export function RailwayDataTable({ data }: DataTableProps) {
@@ -34,8 +35,8 @@ export function RailwayDataTable({ data }: DataTableProps) {
   const sortedData = [...data].sort((a, b) => {
     if (!sortField) return 0
 
-    const aValue = a[sortField].toLowerCase()
-    const bValue = b[sortField].toLowerCase()
+    const aValue = (a[sortField] || '').toLowerCase()
+    const bValue = (b[sortField] || '').toLowerCase()
 
     if (sortDirection === 'asc') {
       return aValue.localeCompare(bValue)
@@ -87,6 +88,24 @@ export function RailwayDataTable({ data }: DataTableProps) {
           </Text>
         </Badge>
       </Table.Td>
+      <Table.Td>
+        <div
+          className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+            item.deploymentStatus === 'SUCCESS'
+              ? 'bg-green-500 text-white'
+              : item.deploymentStatus === 'FAILED' ||
+                  item.deploymentStatus === 'CRASHED'
+                ? 'bg-red-500 text-white'
+                : item.deploymentStatus === 'DEPLOYING' ||
+                    item.deploymentStatus === 'BUILDING' ||
+                    item.deploymentStatus === 'INITIALIZING'
+                  ? 'bg-yellow-500 text-white'
+                  : 'bg-gray-500 text-white'
+          }`}
+        >
+          {item.deploymentStatus || 'No deployments'}
+        </div>
+      </Table.Td>
     </Table.Tr>
   ))
 
@@ -133,6 +152,19 @@ export function RailwayDataTable({ data }: DataTableProps) {
               </Table.Th>
               <Table.Th className="text-white font-bold text-sm uppercase tracking-wider px-6 py-4">
                 Service ID
+              </Table.Th>
+              <Table.Th className="text-white font-bold text-sm uppercase tracking-wider px-6 py-4">
+                <Box className="flex items-center justify-between">
+                  <span>Deployment Status</span>
+                  <ActionIcon
+                    variant="subtle"
+                    color="white"
+                    onClick={() => handleSort('deploymentStatus')}
+                    className="hover:bg-white/20"
+                  >
+                    {getSortIcon('deploymentStatus')}
+                  </ActionIcon>
+                </Box>
               </Table.Th>
             </Table.Tr>
           </Table.Thead>

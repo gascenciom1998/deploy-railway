@@ -1,9 +1,23 @@
 import { z } from 'zod'
 
+// Railway Deployment schema
+export const RailwayDeploymentSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  createdAt: z.string(),
+})
+
 // Railway Service schema
 export const RailwayServiceSchema = z.object({
   id: z.string(),
   name: z.string(),
+  deployments: z.object({
+    edges: z.array(
+      z.object({
+        node: RailwayDeploymentSchema,
+      })
+    ),
+  }),
 })
 
 // Railway Project schema

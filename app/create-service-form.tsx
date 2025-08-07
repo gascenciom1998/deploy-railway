@@ -1,15 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import {
-  TextInput,
-  Button,
-  Paper,
-  Title,
-  Stack,
-  Select,
-  Divider,
-} from '@mantine/core'
+import { TextInput, Button, Paper, Title, Stack, Divider } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 
