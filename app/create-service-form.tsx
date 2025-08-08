@@ -6,6 +6,15 @@ import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useServices } from './contexts/services-context'
 
+interface ServiceWithProject {
+  id: string
+  name: string
+  projectId: string
+  projectName: string
+  deploymentStatus?: string
+  latestDeploymentId?: string
+}
+
 interface Project {
   id: string
   name: string
@@ -29,19 +38,13 @@ interface CreateServiceFormData {
   sourceType: 'image' | 'template'
 }
 
-interface CreateServiceFormProps {
-  onServiceCreated?: () => void
-}
-
-export function CreateServiceForm({
-  onServiceCreated,
-}: CreateServiceFormProps) {
+export function CreateServiceForm() {
   const { services, addService } = useServices()
 
   // Extract unique projects from services
   const projects = Array.from(
     new Map(
-      services.map((service: any) => [
+      services.map((service: ServiceWithProject) => [
         service.projectId,
         { id: service.projectId, name: service.projectName },
       ])
@@ -123,7 +126,7 @@ export function CreateServiceForm({
   const handleSubmit = async (values: CreateServiceFormData) => {
     setLoading(true)
     try {
-      const data: any = await (async () => {
+      const data: Response = await (async () => {
         if (values.sourceType === 'template') {
           // Deploy template
           const res = await fetch('/api/templates/deploy', {

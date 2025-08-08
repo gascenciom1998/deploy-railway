@@ -57,7 +57,8 @@ export async function GET() {
 
     // Extract templates from the response
     const templates =
-      data.data.templates?.edges?.map((edge: any) => edge.node) || []
+      data.data.templates?.edges?.map((edge: { node: unknown }) => edge.node) ||
+      []
 
     // Return all templates (removed filtering for approved/verified)
     const responseData = TemplatesResponseSchema.parse({

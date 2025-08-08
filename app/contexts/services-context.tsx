@@ -7,7 +7,7 @@ import {
   useCallback,
   ReactNode,
 } from 'react'
-import { type RailwayProject, ProjectsResponseSchema } from '@/lib/schemas'
+import { ProjectsResponseSchema } from '@/lib/schemas'
 
 interface ServiceWithProject {
   id: string

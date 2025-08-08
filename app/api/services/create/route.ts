@@ -63,7 +63,7 @@ export async function POST(request: Request) {
 
       // Extract user-friendly error messages
       const errorMessages = data.errors
-        .map((error: any) => {
+        .map((error: { message: string }) => {
           if (error.message === 'Service name must be unique in the project') {
             return 'A service with this name already exists in the selected project. Please choose a different name.'
           }

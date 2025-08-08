@@ -31,7 +31,6 @@ interface ServiceWithProject {
 
 interface DataTableProps {
   data: ServiceWithProject[]
-  onServiceUpdated?: () => void
 }
 
 async function controlService(
@@ -68,7 +67,7 @@ async function controlService(
 type SortField = 'projectName' | 'name' | 'deploymentStatus' | null
 type SortDirection = 'asc' | 'desc'
 
-export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
+export function RailwayDataTable({ data }: DataTableProps) {
   const { removeService, setServiceRemoving } = useServices()
   const [sortField, setSortField] = useState<SortField>(null)
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
@@ -216,7 +215,6 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                       action: 'cancel',
                       deploymentId: item.latestDeploymentId!,
                     })
-                    onServiceUpdated?.()
                   } catch (error) {
                     console.error('Failed to cancel deployment:', error)
                   }

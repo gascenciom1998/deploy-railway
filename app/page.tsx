@@ -57,10 +57,7 @@ function HomeContent() {
 
         <div className="flex justify-center mb-8">
           <div className="w-full max-w-6xl">
-            <RailwayDataTable
-              data={services}
-              onServiceUpdated={fetchServices}
-            />
+            <RailwayDataTable data={services} />
           </div>
         </div>
 
