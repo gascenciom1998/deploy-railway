@@ -45,7 +45,7 @@ export default function Home() {
   const servicesData = projects.flatMap(project =>
     project.services.edges.map(serviceEdge => {
       const service = serviceEdge.node
-      // Get the latest deployment status
+      // Get the latest deployment
       const latestDeployment = service.deployments.edges[0]?.node
 
       return {
@@ -54,6 +54,7 @@ export default function Home() {
         projectId: project.id,
         projectName: project.name,
         deploymentStatus: latestDeployment?.status,
+        latestDeploymentId: latestDeployment?.id,
       }
     })
   )
@@ -113,7 +114,10 @@ export default function Home() {
                     </span>
                   </div>
                 </div>
-                <RailwayDataTable data={servicesData} />
+                <RailwayDataTable
+                  data={servicesData}
+                  onServiceUpdated={fetchProjects}
+                />
               </div>
             </div>
 
