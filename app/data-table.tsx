@@ -15,6 +15,7 @@ import {
   IconChevronDown,
   IconTrash,
   IconPlayerStop,
+  IconCopy,
 } from '@tabler/icons-react'
 import { notifications } from '@mantine/notifications'
 
@@ -137,18 +138,69 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
           </Box>
         </Table.Td>
         <Table.Td>
-          <Badge variant="light" color="blue" size="sm">
-            <Text size="xs" ff="monospace">
-              {item.projectId}
-            </Text>
-          </Badge>
+          <Group gap={6} wrap="nowrap">
+            <Badge
+              variant="light"
+              color="blue"
+              size="sm"
+              title={item.projectId}
+            >
+              <Text size="xs" ff="monospace">
+                {item.projectId.slice(0, 6)}…
+              </Text>
+            </Badge>
+            <ActionIcon
+              size="sm"
+              variant="subtle"
+              aria-label="Copy project ID"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(item.projectId)
+                  notifications.show({
+                    message: 'Project ID copied',
+                    color: 'green',
+                  })
+                } catch {
+                  notifications.show({
+                    message: 'Failed to copy',
+                    color: 'red',
+                  })
+                }
+              }}
+            >
+              <IconCopy size={14} />
+            </ActionIcon>
+          </Group>
         </Table.Td>
         <Table.Td>
-          <Badge variant="light" color="green" size="sm">
-            <Text size="xs" ff="monospace">
-              {item.id}
-            </Text>
-          </Badge>
+          <Group gap={6} wrap="nowrap">
+            <Badge variant="light" color="green" size="sm" title={item.id}>
+              <Text size="xs" ff="monospace">
+                {item.id.slice(0, 6)}…
+              </Text>
+            </Badge>
+            <ActionIcon
+              size="sm"
+              variant="subtle"
+              aria-label="Copy service ID"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(item.id)
+                  notifications.show({
+                    message: 'Service ID copied',
+                    color: 'green',
+                  })
+                } catch {
+                  notifications.show({
+                    message: 'Failed to copy',
+                    color: 'red',
+                  })
+                }
+              }}
+            >
+              <IconCopy size={14} />
+            </ActionIcon>
+          </Group>
         </Table.Td>
         <Table.Td>
           <div
@@ -167,14 +219,15 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
             {effectiveStatus || 'No deployments'}
           </div>
         </Table.Td>
+
         <Table.Td>
           <Group gap="xs">
             {effectiveStatus === 'DEPLOYING' && item.latestDeploymentId && (
               <Button
-                variant="light"
+                variant="filled"
                 color="yellow"
                 size="xs"
-                leftSection={<IconPlayerStop size={16} />}
+                className="cursor-pointer hover:shadow-sm"
                 onClick={async () => {
                   try {
                     await controlService({
@@ -187,18 +240,27 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                   }
                 }}
               >
-                Cancel Deployment
+                <span className="inline-flex items-center gap-1">
+                  <IconPlayerStop size={14} />
+                  <span>Cancel Deployment</span>
+                </span>
               </Button>
             )}
             {!removingMap[item.id] && (
               <Button
-                variant="light"
+                variant="filled"
                 color="red"
                 size="xs"
-                leftSection={<IconTrash size={16} />}
+                className="cursor-pointer hover:shadow-sm"
                 onClick={async () => {
                   try {
-                    // Optimistic UI: mark as removing
+                    const confirmed = window.confirm(
+                      `Delete service "${item.name}"? This cannot be undone.`
+                    )
+                    if (!confirmed) {
+                      return
+                    }
+                    // Optimistic UI: mark as removing after confirm
                     setRemovingMap(prev => ({ ...prev, [item.id]: true }))
                     await controlService({
                       action: 'delete',
@@ -212,7 +274,10 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                   }
                 }}
               >
-                Delete
+                <span className="inline-flex items-center gap-1">
+                  <IconTrash size={14} />
+                  <span>Delete</span>
+                </span>
               </Button>
             )}
             {removingMap[item.id] && (
@@ -283,6 +348,7 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                   </ActionIcon>
                 </Box>
               </Table.Th>
+
               <Table.Th className="text-white font-bold text-sm uppercase tracking-wider px-6 py-4">
                 Actions
               </Table.Th>
