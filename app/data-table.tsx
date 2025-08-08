@@ -18,6 +18,7 @@ import {
   IconCopy,
 } from '@tabler/icons-react'
 import { notifications } from '@mantine/notifications'
+import { useServices } from './contexts/services-context'
 
 interface ServiceWithProject {
   id: string
@@ -53,15 +54,6 @@ async function controlService(
       throw new Error(data.error || 'Operation failed')
     }
 
-    notifications.show({
-      title: 'Success',
-      message:
-        params.action === 'cancel'
-          ? 'Deployment cancelled'
-          : 'Service deletion initiated',
-      color: 'green',
-    })
-
     return data
   } catch (error) {
     notifications.show({
@@ -77,9 +69,9 @@ type SortField = 'projectName' | 'name' | 'deploymentStatus' | null
 type SortDirection = 'asc' | 'desc'
 
 export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
+  const { removeService, setServiceRemoving } = useServices()
   const [sortField, setSortField] = useState<SortField>(null)
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
-  const [removingMap, setRemovingMap] = useState<Record<string, boolean>>({})
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -115,9 +107,7 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
   }
 
   const rows = sortedData.map(item => {
-    const effectiveStatus = removingMap[item.id]
-      ? 'REMOVING'
-      : item.deploymentStatus
+    const effectiveStatus = item.deploymentStatus
 
     return (
       <Table.Tr key={item.id} className="hover:bg-blue-50 transition-colors">
@@ -156,10 +146,6 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(item.projectId)
-                  notifications.show({
-                    message: 'Project ID copied',
-                    color: 'green',
-                  })
                 } catch {
                   notifications.show({
                     message: 'Failed to copy',
@@ -186,10 +172,6 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(item.id)
-                  notifications.show({
-                    message: 'Service ID copied',
-                    color: 'green',
-                  })
                 } catch {
                   notifications.show({
                     message: 'Failed to copy',
@@ -246,7 +228,7 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                 </span>
               </Button>
             )}
-            {!removingMap[item.id] && (
+            {effectiveStatus !== 'REMOVING' && (
               <Button
                 variant="filled"
                 color="red"
@@ -260,17 +242,18 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                     if (!confirmed) {
                       return
                     }
-                    // Optimistic UI: mark as removing after confirm
-                    setRemovingMap(prev => ({ ...prev, [item.id]: true }))
+                    // Optimistic UI: mark as removing
+                    setServiceRemoving(item.id, true)
                     await controlService({
                       action: 'delete',
                       serviceId: item.id,
                     })
-                    onServiceUpdated?.()
+                    // Remove from context
+                    removeService(item.id)
                   } catch (error) {
                     console.error('Failed to delete service:', error)
                     // Revert optimistic state
-                    setRemovingMap(prev => ({ ...prev, [item.id]: false }))
+                    setServiceRemoving(item.id, false)
                   }
                 }}
               >
@@ -280,7 +263,7 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
                 </span>
               </Button>
             )}
-            {removingMap[item.id] && (
+            {effectiveStatus === 'REMOVING' && (
               <Text size="xs" c="dimmed">
                 Removing...
               </Text>
@@ -301,7 +284,7 @@ export function RailwayDataTable({ data, onServiceUpdated }: DataTableProps) {
           highlightOnHover
           className="rounded-lg overflow-hidden shadow-lg w-full"
         >
-          <Table.Thead className="bg-gradient-to-r from-blue-600 to-purple-600">
+          <Table.Thead className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600">
             <Table.Tr>
               <Table.Th className="text-white font-bold text-sm uppercase tracking-wider px-6 py-4">
                 <Box className="flex items-center justify-between">

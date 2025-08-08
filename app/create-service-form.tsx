@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { TextInput, Button, Paper, Title, Stack, Divider } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
+import { useServices } from './contexts/services-context'
 
 interface Project {
   id: string
@@ -29,14 +30,23 @@ interface CreateServiceFormData {
 }
 
 interface CreateServiceFormProps {
-  projects: Project[]
   onServiceCreated?: () => void
 }
 
 export function CreateServiceForm({
-  projects,
   onServiceCreated,
 }: CreateServiceFormProps) {
+  const { services, addService } = useServices()
+
+  // Extract unique projects from services
+  const projects = Array.from(
+    new Map(
+      services.map((service: any) => [
+        service.projectId,
+        { id: service.projectId, name: service.projectName },
+      ])
+    ).values()
+  ) as Project[]
   const [loading, setLoading] = useState(false)
   const [templates, setTemplates] = useState<Template[]>([])
   const [loadingTemplates, setLoadingTemplates] = useState(false)
@@ -151,18 +161,20 @@ export function CreateServiceForm({
         throw new Error(responseData.error || 'Failed to create service')
       }
 
-      notifications.show({
-        title: 'Success!',
-        message: `Service "${values.name}" created successfully`,
-        color: 'green',
-      })
-
-      form.reset()
-
-      // Refresh the services list
-      if (onServiceCreated) {
-        onServiceCreated()
+      // Add the new service to the context
+      const newService = {
+        id: responseData.service.id,
+        name: responseData.service.name,
+        projectId: responseData.service.projectId,
+        projectName:
+          projects.find(p => p.id === responseData.service.projectId)?.name ||
+          'Unknown Project',
+        deploymentStatus: 'INITIALIZING',
+        latestDeploymentId: undefined,
       }
+
+      addService(newService)
+      form.reset()
     } catch (error) {
       console.error('Error creating service:', error)
       notifications.show({
@@ -187,11 +199,11 @@ export function CreateServiceForm({
     <Paper
       shadow="xl"
       p="xl"
-      className="w-full max-w-md bg-white border border-gray-200 rounded-3xl"
+      className="w-full max-w-md bg-white/90 backdrop-blur-sm border border-white/20 rounded-3xl shadow-2xl"
     >
       <div className="px-2 py-2">
         <Title order={2} mb="lg" className="text-center font-bold text-2xl">
-          <span className="bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Create New Service
           </span>
         </Title>
@@ -381,7 +393,7 @@ export function CreateServiceForm({
               type="submit"
               loading={loading}
               size="md"
-              className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-3 px-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01] rounded-2xl"
+              className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-700 hover:via-teal-700 hover:to-cyan-700 text-white font-semibold py-3 px-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01] rounded-2xl"
             >
               {loading ? 'Creating Service...' : 'Create Service'}
             </Button>

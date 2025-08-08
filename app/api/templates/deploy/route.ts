@@ -1,12 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-
-// Validation schema for the request body
-const DeployTemplateSchema = z.object({
-  templateId: z.string().min(1, 'Template ID is required'),
-  projectId: z.string().min(1, 'Project ID is required'),
-  name: z.string().min(2, 'Service name must be at least 2 characters'),
-})
+import { DeployTemplateSchema } from '@/lib/schemas'
 
 export async function POST(request: Request) {
   try {

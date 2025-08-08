@@ -1,21 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-
-// Template schema
-const TemplateSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  description: z.string().optional(),
-  image: z.string().nullable().optional(),
-  category: z.string().optional(),
-  isVerified: z.boolean().optional(),
-  isApproved: z.boolean().optional(),
-})
-
-// Response schema
-const TemplatesResponseSchema = z.object({
-  templates: z.array(TemplateSchema),
-})
+import { TemplatesResponseSchema } from '@/lib/schemas'
 
 export async function GET() {
   try {

@@ -1,15 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-
-// Validation schema for the request body
-const ServiceControlSchema = z.object({
-  action: z.enum(['cancel', 'delete']),
-  // For delete
-  serviceId: z.string().min(1).optional(),
-  environmentId: z.string().optional(),
-  // For cancel deployment
-  deploymentId: z.string().min(1).optional(),
-})
+import { ServiceControlSchema } from '@/lib/schemas'
 
 export async function POST(request: Request) {
   try {
@@ -30,12 +21,6 @@ export async function POST(request: Request) {
     let variables: Record<string, unknown> = {}
 
     if (validatedData.action === 'cancel') {
-      if (!validatedData.deploymentId) {
-        return NextResponse.json(
-          { error: 'deploymentId is required to cancel a deployment' },
-          { status: 400 }
-        )
-      }
       mutation = `
         mutation CancelDeployment($id: String!) {
           deploymentCancel(id: $id)
@@ -43,20 +28,13 @@ export async function POST(request: Request) {
       `
       variables = { id: validatedData.deploymentId }
     } else {
-      if (!validatedData.serviceId) {
-        return NextResponse.json(
-          { error: 'serviceId is required to delete a service' },
-          { status: 400 }
-        )
-      }
       mutation = `
-        mutation DeleteService($id: String!, $environmentId: String) {
-          serviceDelete(id: $id, environmentId: $environmentId)
+        mutation DeleteService($id: String!) {
+          serviceDelete(id: $id)
         }
       `
       variables = {
         id: validatedData.serviceId,
-        environmentId: validatedData.environmentId ?? null,
       }
     }
 

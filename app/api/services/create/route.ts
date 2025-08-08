@@ -1,12 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-
-// Validation schema for the request body
-const CreateServiceSchema = z.object({
-  projectId: z.string().min(1, 'Project ID is required'),
-  name: z.string().min(2, 'Service name must be at least 2 characters'),
-  image: z.string().min(1, 'Docker image is required'),
-})
+import { CreateServiceSchema } from '@/lib/schemas'
 
 export async function POST(request: Request) {
   try {

@@ -12,20 +12,16 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
+import { useServices } from './contexts/services-context'
 
 interface CreateProjectFormData {
   name: string
   description: string
 }
 
-interface CreateProjectFormProps {
-  onProjectCreated?: () => void
-}
-
-export function CreateProjectForm({
-  onProjectCreated,
-}: CreateProjectFormProps) {
+export function CreateProjectForm() {
   const [loading, setLoading] = useState(false)
+  const { fetchServices } = useServices()
 
   const form = useForm<CreateProjectFormData>({
     initialValues: {
@@ -58,18 +54,10 @@ export function CreateProjectForm({
         throw new Error(data.error || 'Failed to create project')
       }
 
-      notifications.show({
-        title: 'Success!',
-        message: `Project "${values.name}" created successfully`,
-        color: 'green',
-      })
-
       form.reset()
 
-      // Refresh the projects list
-      if (onProjectCreated) {
-        onProjectCreated()
-      }
+      // Refresh the services list to include the new project
+      fetchServices()
     } catch (error) {
       console.error('Error creating project:', error)
       notifications.show({
@@ -89,11 +77,11 @@ export function CreateProjectForm({
     <Paper
       shadow="xl"
       p="xl"
-      className="w-full max-w-md bg-white border border-gray-200 rounded-3xl"
+      className="w-full max-w-md bg-white/90 backdrop-blur-sm border border-white/20 rounded-3xl shadow-2xl"
     >
       <div className="px-2 py-2">
         <Title order={2} mb="lg" className="text-center font-bold text-2xl">
-          <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Create New Project
           </span>
         </Title>
@@ -172,7 +160,7 @@ export function CreateProjectForm({
               type="submit"
               loading={loading}
               size="md"
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01] rounded-2xl"
+              className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-700 hover:via-teal-700 hover:to-cyan-700 text-white font-semibold py-3 px-6 shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01] rounded-2xl"
             >
               {loading ? 'Creating Project...' : 'Create Project'}
             </Button>

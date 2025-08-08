@@ -1,11 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-
-// Validation schema for the request body
-const CreateProjectSchema = z.object({
-  name: z.string().min(2, 'Project name must be at least 2 characters'),
-  description: z.string().optional(),
-})
+import { CreateProjectSchema } from '@/lib/schemas'
 
 export async function POST(request: Request) {
   try {

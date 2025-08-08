@@ -62,6 +62,54 @@ export const RailwayGraphQLResponseSchema = z.object({
   }),
 })
 
+// Create Project schema
+export const CreateProjectSchema = z.object({
+  name: z.string().min(2, 'Project name must be at least 2 characters'),
+  description: z.string().optional(),
+})
+
+// Create Service schema
+export const CreateServiceSchema = z.object({
+  projectId: z.string().min(1, 'Project ID is required'),
+  name: z.string().min(2, 'Service name must be at least 2 characters'),
+  image: z.string().min(1, 'Image is required'),
+})
+
+// Service Control schema
+export const ServiceControlSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('cancel'),
+    deploymentId: z.string().min(1, 'Deployment ID is required'),
+  }),
+  z.object({
+    action: z.literal('delete'),
+    serviceId: z.string().min(1, 'Service ID is required'),
+  }),
+])
+
+// Template schema
+export const TemplateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+  image: z.string().nullable().optional(),
+  category: z.string().optional(),
+  isVerified: z.boolean().optional(),
+  isApproved: z.boolean().optional(),
+})
+
+// Templates Response schema
+export const TemplatesResponseSchema = z.object({
+  templates: z.array(TemplateSchema),
+})
+
+// Deploy Template schema
+export const DeployTemplateSchema = z.object({
+  templateId: z.string().min(1, 'Template ID is required'),
+  projectId: z.string().min(1, 'Project ID is required'),
+  name: z.string().min(2, 'Service name must be at least 2 characters'),
+})
+
 // Type exports
 export type RailwayService = z.infer<typeof RailwayServiceSchema>
 export type RailwayProject = z.infer<typeof RailwayProjectSchema>
@@ -69,3 +117,9 @@ export type ProjectsResponse = z.infer<typeof ProjectsResponseSchema>
 export type RailwayGraphQLResponse = z.infer<
   typeof RailwayGraphQLResponseSchema
 >
+export type CreateProject = z.infer<typeof CreateProjectSchema>
+export type CreateService = z.infer<typeof CreateServiceSchema>
+export type ServiceControl = z.infer<typeof ServiceControlSchema>
+export type Template = z.infer<typeof TemplateSchema>
+export type TemplatesResponse = z.infer<typeof TemplatesResponseSchema>
+export type DeployTemplate = z.infer<typeof DeployTemplateSchema>
