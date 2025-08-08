@@ -58,90 +58,66 @@ export default function Home() {
       }
     })
   )
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading Railway projects...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <strong className="font-bold">Error:</strong>
+            <span className="block sm:inline"> {error}</span>
+          </div>
+          <button
+            onClick={fetchProjects}
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Railway Projects & Services
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">
+            Railway Service Manager
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            View and manage all your Railway projects and their associated
-            services in one place
+          <p className="text-gray-600">
+            Manage your Railway projects and services
           </p>
         </div>
 
-        {loading && (
-          <div className="text-center py-16">
-            <div className="inline-flex items-center space-x-2 text-lg text-gray-600">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-              <span>Loading projects and services...</span>
-            </div>
+        <div className="flex justify-center mb-8">
+          <div className="w-full max-w-6xl">
+            <RailwayDataTable
+              data={servicesData}
+              onServiceUpdated={fetchProjects}
+            />
           </div>
-        )}
+        </div>
 
-        {error && (
-          <div className="max-w-2xl mx-auto mb-8">
-            <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl shadow-sm">
-              <div className="flex items-center">
-                <svg
-                  className="w-5 h-5 mr-2"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <strong>Error:</strong> {error}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {!loading && !error && servicesData.length > 0 && (
-          <div className="space-y-8">
-            <div className="flex justify-center">
-              <div className="w-full max-w-6xl">
-                <div className="mb-6 text-center">
-                  <div className="inline-flex items-center px-4 py-2 bg-white rounded-full shadow-sm border border-gray-200">
-                    <span className="text-sm font-medium text-gray-700">
-                      {servicesData.length} services across {projects.length}{' '}
-                      projects
-                    </span>
-                  </div>
-                </div>
-                <RailwayDataTable
-                  data={servicesData}
-                  onServiceUpdated={fetchProjects}
-                />
-              </div>
-            </div>
-
-            {/* Forms - Below Table, Side by Side */}
-            <div className="flex justify-center">
-              <div className="flex justify-between w-full max-w-6xl gap-8">
-                <CreateProjectForm onProjectCreated={fetchProjects} />
-                <CreateServiceForm
-                  projects={projects}
-                  onServiceCreated={fetchProjects}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Create Project Form - When no data */}
-        {!loading && !error && servicesData.length === 0 && (
-          <div className="flex justify-center">
-            <div className="flex justify-start w-full max-w-6xl">
-              <CreateProjectForm onProjectCreated={fetchProjects} />
-            </div>
-          </div>
-        )}
+        <div className="flex justify-between w-full max-w-6xl gap-8">
+          <CreateProjectForm onProjectCreated={fetchProjects} />
+          <CreateServiceForm
+            projects={projects}
+            onServiceCreated={fetchProjects}
+          />
+        </div>
       </div>
-    </main>
+    </div>
   )
 }
